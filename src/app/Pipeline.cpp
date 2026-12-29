@@ -391,6 +391,16 @@ void Mc3ds::RunPatcher(const TOptions &options) {
     }
 
     const auto productCode = productMatch[1].str();
+    if (productCode.back() == 'E') {
+        throw std::runtime_error(
+            "USA Minecraft CIA detected (BD3E). This fork is being prepared for North American support, "
+            "but verified USA executable patch profiles are not available yet. Do not use --allow-similar "
+            "or European IPS files; they are not compatible substitutes.");
+    }
+    if (productCode.back() != 'P') {
+        throw std::runtime_error("Unverified Minecraft region/revision: " + productCode +
+            ". Only the documented European BD3P profiles are currently supported.");
+    }
     const auto exheader = ReadFile(work / "exheader.bin");
     if (Read64(exheader, 0x200) != applicationTitleId || Read64(exheader, 0x1c8) != metadata.titleId ||
         Read64(exheader, 0x230) != ((metadata.titleId >> 8) & 0xffffff) ||
