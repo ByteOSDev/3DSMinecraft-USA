@@ -16,7 +16,7 @@ The release IPS includes all four input modes, including ABXY camera, in the ded
 
 The PC patcher still generates the earlier **Options > Controls** update payload and the two base-only control profiles. Use it for bootstrap CIA creation, then install the downloaded release IPS for the latest native menu and chunk settings. See the [setup guide](GUIDE.md#make-the-luma-patch).
 
-The patcher supports the European base game v0.1.0 and update v9.11.0. Use the original update CIA when the bootstrap update is installed, or the original base CIA when no update is installed. See the guide for Windows commands, the base-game seed, controls, and the optional overlay.
+The patcher currently supports the European base game v0.1.0 and update v9.11.0. This fork is being prepared for North American (BD3E) support, but USA executable profiles have not yet been verified; USA inputs are detected and rejected safely rather than being patched with European offsets. Use the original update CIA when the bootstrap update is installed, or the original base CIA when no update is installed. See the guide for Windows commands, the base-game seed, controls, and the optional overlay.
 
 The current controls revision adds persistent per-mode gameplay/menu button bindings, button chords, unbinding, and reset-to-defaults to the native update settings page. It preserves the existing performance patches and bootstrap layout. The base-only settings UI and physical Circle Pad Pro validation are not included in this revision. See [controls](INPUTS_EXPLAINED.md).
 
