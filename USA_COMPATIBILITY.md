@@ -27,3 +27,18 @@ The patcher now identifies the USA `BD3E` product-code suffix and stops with an 
 6. Validate bootstrap metadata and install behavior independently; do not assume a generated CIA is console-safe until checked.
 
 No USA IPS or CIA is produced by this revision. European support remains unchanged.
+
+## Executable signature audit (2026-12-30)
+
+A masked-signature scan was run against the checked-in extracted USA executables using the same byte-mask comparison used by `FindMatches` in `src/core/Signature.cpp`:
+
+| USA executable | Checked-in Git blob | EU signatures checked | Matching signatures |
+| --- | --- | ---: | ---: |
+| Base `code.bin` | `0b264d58cbdaa2c99106952ae9ff9229ad155eea` | 58 | 1 |
+| Update `code.bin` | `0dd02244fcf24b7a885c8bfecb7679ca38694ac8` | 57 | 0 |
+
+The single base-game match is `old3dsCompact25ChunkBase_34109c` at file offset `0x34EEA0`. It is not enough to establish a usable profile: the other required patch anchors do not match. None of the current European update signatures match the USA update executable.
+
+This audit confirms that neither USA executable can safely use the complete European signature profile as-is. It does **not** prove that the corresponding functions are absent; their USA implementations must be identified and validated independently. USA patch generation therefore remains disabled. No offsets, replacement bytes, or branch targets should be inferred from this one partial match.
+
+The scan is a profile-reuse check, not a successful patch test or console validation.
