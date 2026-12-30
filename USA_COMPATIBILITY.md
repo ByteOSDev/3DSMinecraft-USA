@@ -48,7 +48,7 @@ The USA extended headers were also inspected. Both have the expected 0x100000 te
 | Data size | `0x83E4` | `0x10B70` |
 | BSS size | `0x155EAC` | `0x1060C0` |
 
-The second-stage audits below have now checked the additional structural requirements against both USA executables: segment layout, text padding, BSS boundaries, chunk-table references, branch relationships, and the container/worker/performance/overlay ABI guards. These checks pass for the supplied executable pair. The actual patch functions have not yet been executed end-to-end against the USA fixtures, and the SMDH icon checks and output/IPS round-trip tests remain outstanding.
+The second-stage audits below have now checked the additional structural requirements against both USA executables: segment layout, text padding, BSS boundaries, chunk-table references, branch relationships, and the container/worker/performance/overlay ABI guards. These checks pass for the supplied executable pair. The actual patch functions have not yet been executed end-to-end against the USA fixtures, and output/IPS round-trip tests remain outstanding. Both SMDH icon fixtures have since been added and validated; see the icon audit below.
 
 **Current runtime status:** the BD3E region gate remains active. Do not install an experimental CIA.
 
@@ -81,7 +81,7 @@ The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb
 **Remaining blockers before enabling this profile:**
 
 1. The update-specific header normalization in `PatchUpdateGame` clears ExHeader bytes `0x0E` and `0x0F` before hashing. Comparing the USA base and update headers after applying that exact normalization shows no remaining differences in the hashed `0x000–0x3FF` profile region. The earlier concern that the USA update profile hash differed was caused by omitting this update-specific normalization; it is not a blocker.
-2. The update icon was not included in the checked-in fixture, so the SMDH format and platform-flags check has not been verified.
+2. The update SMDH icon has since been checked and passes format and North American region-mask validation; see the icon audit below.
 3. The Luma LayeredFS reservation is `0x114` bytes. The USA update's calculated remaining text padding after the update payload is `0x1A8` bytes, so the source's payload-space inequality is satisfied.
 4. A private-fixture test must execute the complete patch function, generate the IPS, apply it to the original USA executable, and verify exact reconstruction and rejection of modified inputs.
 5. The separate-title bootstrap CIA identity and installation path remain independent work; passing executable checks alone does not make a console-installable USA CIA.
@@ -108,3 +108,17 @@ The checked-in USA base executable was checked against the structural invariants
 **Remaining blockers:** the base icon file was not included in the checked-in fixture, so the SMDH format and platform-flags check is unverified. The complete C++ patch function has not yet been executed against the USA fixture, and its output/IPS round trip has not been tested. The pipeline's BD3E region gate is still active.
 
 The base executable is therefore a strong profile candidate, but this audit does not yet authorize generating or installing a USA CIA.
+
+
+## USA SMDH icon audit (2026-12-30)
+
+The original ExeFS icon sections were extracted from the supplied USA base and update executables and checked into the repository:
+
+| Fixture | Path | Size | SHA-256 |
+| --- | --- | ---: | --- |
+| Base | `testing_files/base/USA_base_icon.bin` | 14,016 bytes | `0365a29ab9780eda57903c63576890d933540b01c5d9274c28f97a5462426f02` |
+| Update | `testing_files/update/USA_update_icon.bin` | 14,016 bytes | `ff156583a012c962475909b01daadec5c356afa634a36f4c80a19bc4817b15972` |
+
+Both fixtures have the expected SMDH size (`0x36C0`) and magic (`SMDH`). Both report SMDH version 0, region-lockout mask `0x00000002` (North America), zero match-maker identifiers, zero flags, EULA version 0, and StreetPass ID `0x000011C1`. The SHA-256 values match the ExeFS icon-section hashes recorded during extraction.
+
+This closes the missing-icon fixture and SMDH header/region-mask audit items. It does not establish that the complete USA patch functions work or that a generated CIA is installable. The BD3E region gate remains active; end-to-end patch execution, IPS apply/reconstruction tests, and separate-title bootstrap/install validation are still required.
