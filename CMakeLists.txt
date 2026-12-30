@@ -77,7 +77,7 @@ endif()
 
 option(MC3DS_VALIDATE_USA_UPDATE_PROFILE "Enable experimental USA update fixture validation only" OFF)
 if(MC3DS_VALIDATE_USA_UPDATE_PROFILE)
-    target_compile_definitions(patcherCore PRIVATE MC3DS_VALIDATE_USA_UPDATE_PROFILE=1)
+    target_compile_definitions(patcherCore PUBLIC MC3DS_VALIDATE_USA_UPDATE_PROFILE=1)
 endif()
 
 if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/UsaUpdateProfile.cpp")
