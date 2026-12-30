@@ -75,12 +75,7 @@ if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/PatchProfiles.cpp
 endif()
 
 
-option(MC3DS_VALIDATE_USA_UPDATE_PROFILE "Enable experimental USA update fixture validation only" OFF)
-if(MC3DS_VALIDATE_USA_UPDATE_PROFILE)
-    target_compile_definitions(patcherCore PUBLIC MC3DS_VALIDATE_USA_UPDATE_PROFILE=1)
-endif()
-
-if(BUILD_TESTING AND MC3DS_VALIDATE_USA_UPDATE_PROFILE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/UsaUpdateProfile.cpp")
+if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/UsaUpdateProfile.cpp")
     add_executable(usaUpdateProfileTests tests/UsaUpdateProfile.cpp)
     target_link_libraries(usaUpdateProfileTests PRIVATE patcherCore)
     set(MC3DS_USA_UPDATE_FIXTURE "" CACHE PATH "Private USA update fixture containing code.bin, exheader.bin and USA_update_icon.bin")
