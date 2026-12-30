@@ -352,6 +352,9 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
     {
         InstallRuntimeControls(code, result);
     }
+#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
+    if (!usaCandidate) {
+#endif
     report << "Options > Controls switches modes and edits bindings without replacing the IPS.\n"
            << "Modes: L + Circle Pad, Circle Pad Pro, Touch stick, ABXY camera.\n"
            << "Each mode retains its own bindings; existing defaults are installed on first use.\n"
@@ -362,6 +365,9 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
            << "Controls-page navigation stays stock for recovery; other menus use the saved menu bindings.\n"
            << "Container cancel uses a fresh press; opening releases cannot close containers.\n"
            << "Experimental controls UI: an in-world Options graphics-allocation failure remains unresolved.\n";
+#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
+    }
+#endif
     std::copy(performance.begin(), performance.end(), result.code.begin() + performanceOffset);
     std::copy(lightLookup.begin(), lightLookup.end(), result.code.begin() + performanceOffset + updatePerformanceSize);
     const auto performanceTarget = [&](std::size_t offset) {
