@@ -343,7 +343,15 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
     Write32(pickup, 0x1c, CheckedAdd(particleCallAddress, 4));
     std::copy(pickup.begin(), pickup.end(), result.code.begin() + pickupOffset);
     Write32(result.code, anchors.at("particleCall"), ArmBranch(particleCallAddress, pickupAddress));
-    InstallRuntimeControls(code, result);
+#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
+    if (usaCandidate) {
+        report << "EXPERIMENTAL USA UPDATE: European runtime-controls payload was intentionally omitted;\n"
+               << "this candidate is not a production build and does not include the configurable controls UI.\n";
+    } else
+#endif
+    {
+        InstallRuntimeControls(code, result);
+    }
     report << "Options > Controls switches modes and edits bindings without replacing the IPS.\n"
            << "Modes: L + Circle Pad, Circle Pad Pro, Touch stick, ABXY camera.\n"
            << "Each mode retains its own bindings; existing defaults are installed on first use.\n"
