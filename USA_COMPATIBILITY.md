@@ -18,7 +18,7 @@ The following original CIA files were supplied for compatibility investigation:
 
 | Input | Title ID | Product code | CIA SHA-256 |
 | --- | --- | --- | --- |
-| Base game | `00040000001B8700` | `KTR-P-BD3E` | `a4e5972ee52adfc316606f6edba7d19228eba0fe9e828d9584acc752c876650b` |
+| Base game | `00040000001B8700` | `KTR-P-BD3E` | `e6f65604a23bbcc8dda0db1d284262448b6240d5c99919eab09bc50cd8e9b0e4` |
 | Official update | `0004000E001B8700` | `KTR-U-BD3E` | `4a8f834fa2f6f3cab246741da754eae3b530ad22faf690ca5f1f0d23337a3e57` |
 
 The supplied CIA preflight reported valid IVFC integrity levels for both RomFS partitions. The base CIA reports version metadata separately from the update; the update reports CIA version 9408.
@@ -129,7 +129,7 @@ The original ExeFS icon sections were extracted from the supplied USA base and u
 | Fixture | Path | Size | SHA-256 |
 | --- | --- | ---: | --- |
 | Base | `testing_files/base/USA_base_icon.bin` | 14,016 bytes | `0365a29ab9780eda57903c63576890d933540b01c5d9274c28f97a5462426f02` |
-| Update | `testing_files/update/USA_update_icon.bin` | 14,016 bytes | `ff156583a012c962475909b01daadec5c356afa634a36f4c80a19bc4817b15972` |
+| Update | `testing_files/update/USA_update_icon.bin` | 14,016 bytes | `ff156583a012c962475909b01dadec5c356afa634a36f4c80a19bc4817b15972` |
 
 Both fixtures have the expected SMDH size (`0x36C0`) and magic (`SMDH`). Both report SMDH version 0, region-lockout mask `0x00000002` (North America), zero match-maker identifiers, zero flags, EULA version 0, and StreetPass ID `0x000011C1`. The SHA-256 values match the ExeFS icon-section hashes recorded during extraction.
 
