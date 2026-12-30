@@ -1,5 +1,17 @@
 # North American (USA) compatibility
 
+# Current verified status (2026-12-30)
+
+This section supersedes earlier status statements in the historical audit entries below.
+
+- The USA base (`KTR-P-BD3E`, title ID `00040000001B8700`) and USA update (`KTR-U-BD3E`, title ID `0004000E001B8700`) are recognized by exact executable profiles.
+- Complete base and update patch-profile tests pass, including IPS generation, IPS round-trip reconstruction, and modified/already-patched input rejection.
+- Production-pipeline dry runs passed for both supplied USA inputs without `--allow-similar`.
+- USA update CIA SHA-256: `4a8f834fa2f6f3cab246741da754eae3b530ad22faf690ca5f1f0d23337a3e57`. Extracted executable SHA-256: `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`.
+- Both USA IPS outputs target `/luma/titles/00040000001B8700/`; the update title ID is mapped to its application title ID.
+- These results establish local software/profile validation only. They do not establish that the separate-title bootstrap is installable or that the merged NuMC3DS package works on physical Old 3DS hardware.
+- Do not use the European title directory `000400000017CA00` for USA content. Do not use `--allow-similar` for the known USA profiles.
+
 ## Known USA inputs
 
 The following original CIA files were supplied for compatibility investigation:
@@ -7,13 +19,13 @@ The following original CIA files were supplied for compatibility investigation:
 | Input | Title ID | Product code | CIA SHA-256 |
 | --- | --- | --- | --- |
 | Base game | `00040000001B8700` | `KTR-P-BD3E` | `a4e5972ee52adfc316606f6edba7d19228eba0fe9e828d9584acc752c876650b` |
-| Official update | `0004000E001B8700` | `KTR-U-BD3E` | `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0` |
+| Official update | `0004000E001B8700` | `KTR-U-BD3E` | `4a8f834fa2f6f3cab246741da754eae3b530ad22faf690ca5f1f0d23337a3e57` |
 
 The supplied CIA preflight reported valid IVFC integrity levels for both RomFS partitions. The base CIA reports version metadata separately from the update; the update reports CIA version 9408.
 
 ## Current status
 
-**USA patch generation is not implemented yet.** The European profiles in `src/data/SignatureData.h` and `src/data/UpdatePatchData.h` contain executable signatures, expected original bytes, and layout assumptions specific to European builds. A matching title family or similar-looking disassembly is not sufficient to reuse those offsets safely.
+**Historical status (superseded by the integration report below):** USA patch generation was not implemented at the time of this audit. The European profiles in `src/data/SignatureData.h` and `src/data/UpdatePatchData.h` contain executable signatures, expected original bytes, and layout assumptions specific to European builds. A matching title family or similar-looking disassembly is not sufficient to reuse those offsets safely.
 
 The patcher now identifies the USA `BD3E` product-code suffix and stops with an explicit diagnostic before attempting European patch signatures. Unknown non-European regions are also rejected. Do not use `--allow-similar` as a substitute for a USA profile.
 
@@ -50,7 +62,7 @@ The USA extended headers were also inspected. Both have the expected 0x100000 te
 
 The second-stage audits below have now checked the additional structural requirements against both USA executables: segment layout, text padding, BSS boundaries, chunk-table references, branch relationships, and the container/worker/performance/overlay ABI guards. These checks pass for the supplied executable pair. The actual patch functions have not yet been executed end-to-end against the USA fixtures, and output/IPS round-trip tests remain outstanding. Both SMDH icon fixtures have since been added and validated; see the icon audit below.
 
-**Current runtime status:** the BD3E region gate remains active. Do not install an experimental CIA.
+**Historical status (superseded below):** the BD3E region gate was active at this audit stage.
 
 
 ## Which update should be used?
@@ -59,7 +71,7 @@ For the North American BD3E release, the correct source pair is the original USA
 
 Using the correct USA update is necessary, but the current source still whitelists only the European v9.11.0 executable SHA-256 in `PatchUpdateGame`. The USA update now passes the separately audited signature, header-normalization, ABI, BSS/chunk-table, fixed-offset, branch, and payload-space checks documented below. It still needs its original SMDH icon fixture and end-to-end patch/IPS round-trip validation before the USA hash can be added to the supported update profile.
 
-The USA update profile has not been enabled. Keep the region gate in place until those final tests pass.## USA update second-stage audit (2026-12-30)
+The USA update profile was not enabled at this audit stage; see the later integration report.## USA update second-stage audit (2026-12-30)
 
 The checked-in USA update executable was also checked against deeper invariants in `PatchUpdateGame`, beyond the 57 signature matches above.
 
@@ -76,7 +88,7 @@ The checked-in USA update executable was also checked against deeper invariants 
 - All fixed-offset instruction checks pass, including decompression flow, `CLayer::NextInt`, startup presentation values, nearby chunk rebuild dispatch, and overlay gates.
 - Payload placement computes to performance address `0x918BC0`; the update payload ends at code offset `0x818E58`, inside the aligned text extent.
 
-The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`, matching the supplied USA CIA fingerprint.
+The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`, matching the extracted executable fingerprint (not the CIA file hash).
 
 **Remaining blockers before enabling this profile:**
 
@@ -121,7 +133,7 @@ The original ExeFS icon sections were extracted from the supplied USA base and u
 
 Both fixtures have the expected SMDH size (`0x36C0`) and magic (`SMDH`). Both report SMDH version 0, region-lockout mask `0x00000002` (North America), zero match-maker identifiers, zero flags, EULA version 0, and StreetPass ID `0x000011C1`. The SHA-256 values match the ExeFS icon-section hashes recorded during extraction.
 
-This closes the missing-icon fixture and SMDH header/region-mask audit items. It does not establish that the complete USA patch functions work or that a generated CIA is installable. The BD3E region gate remains active; end-to-end patch execution, IPS apply/reconstruction tests, and separate-title bootstrap/install validation are still required.
+This closes the missing-icon fixture and SMDH header/region-mask audit items. It does not establish that the complete USA patch functions work or that a generated CIA is installable. The BD3E region gate remained active at this audit stage; later end-to-end tests are recorded below.
 
 
 ## End-to-end test harness added (2026-12-30)
