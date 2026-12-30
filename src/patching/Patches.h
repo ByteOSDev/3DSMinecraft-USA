@@ -10,7 +10,7 @@ namespace Mc3ds {
     inline const std::string circlePadProCodeHash = "6aaca1236211154d86f81b23c84fae9913effd48d316a3bb05e02a077c9a71e2";
     inline const std::string updateCiaHash = "8526ef24719d074c1b3de4742e23c795c003ff51d10f7ea99839c6974587a75b";
     inline const std::string updateOriginalCodeHash = "902ccd5a06d59797c52976b2905dc56a5ca0a868021432fcc7eb127ba3320d65";
-    inline const std::string usaUpdateOriginalCodeHash = "cd7186530cc1f392f44d86b4cb0b9da52b9991904ac9fd64aec542d0d23246e0";
+    inline const std::string usaUpdateOriginalCodeHash = "7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0";
     inline const std::string updateLCirclePadCodeHash = "77c33974d6957b7d866151d50a5f808beb5e28bbf55f80f459845fa1ca575501";
     inline const std::string updateCirclePadProCodeHash = "3fa92c2bedbe5ce21db9e56f7b49bcac341d04be4b0e27aa44339d038da71daa";
     inline const std::string updateLCirclePadOverlayCodeHash = "39c355ab69a2bd803ad90db24db13a8a9b3689baa8246d89716e6a68d4501d18";
