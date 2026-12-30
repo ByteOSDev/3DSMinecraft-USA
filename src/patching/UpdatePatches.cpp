@@ -45,12 +45,8 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
         "Update controls are now configurable in Options > Controls; omit --controls when building the update");
     const auto inputHash = Sha256(code);
     const auto known = inputHash == updateOriginalCodeHash;
-#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
-    const auto usaCandidate = !known && code.size() == 9674752;
-#else
-    const auto usaCandidate = false;
-#endif
-    Require(known || usaCandidate, "In-game controls require an exact supported update executable; --allow-similar cannot bypass its ABI checks. SHA-256: " + inputHash);
+    const auto usaCandidate = inputHash == usaUpdateOriginalCodeHash;
+    Require(known || usaCandidate, "Update executable is not a supported exact profile; --allow-similar cannot bypass its ABI checks. SHA-256: " + inputHash);
     static_cast<void>(allowSimilar);
     Require(exheader.size() == 0x800, "Expected a complete update extended header");
     auto normalizedHeader = exheader;
@@ -343,31 +339,22 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
     Write32(pickup, 0x1c, CheckedAdd(particleCallAddress, 4));
     std::copy(pickup.begin(), pickup.end(), result.code.begin() + pickupOffset);
     Write32(result.code, anchors.at("particleCall"), ArmBranch(particleCallAddress, pickupAddress));
-#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
     if (usaCandidate) {
-        report << "EXPERIMENTAL USA UPDATE: European runtime-controls payload was intentionally omitted;\n"
-               << "this candidate is not a production build and does not include the configurable controls UI.\n";
-    } else
-#endif
-    {
+        report << "USA 1.9.19 profile: European-only runtime-controls payload omitted.\n"
+               << "Configurable controls UI is not included in this USA update build.\n";
+    } else {
         InstallRuntimeControls(code, result);
+        report << "Options > Controls switches modes and edits bindings without replacing the IPS.\n"
+               << "Modes: L + Circle Pad, Circle Pad Pro, Touch stick, ABXY camera.\n"
+               << "Each mode retains its own bindings; existing defaults are installed on first use.\n"
+               << "Shared bindings and unbound actions are allowed; Camera exposes ABXY look directions.\n"
+               << "Camera/touch tuning, binding tools, remapped prompts and display settings are included.\n"
+               << "Low-memory terrain textures require saving options and fully restarting the game.\n"
+               << "Mesh optimizations skip fully hidden faces and reuse valid cached-chunk biome lookups.\n"
+               << "Controls-page navigation stays stock for recovery; other menus use the saved menu bindings.\n"
+               << "Container cancel uses a fresh press; opening releases cannot close containers.\n"
+               << "Experimental controls UI: an in-world Options graphics-allocation failure remains unresolved.\n";
     }
-#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
-    if (!usaCandidate) {
-#endif
-    report << "Options > Controls switches modes and edits bindings without replacing the IPS.\n"
-           << "Modes: L + Circle Pad, Circle Pad Pro, Touch stick, ABXY camera.\n"
-           << "Each mode retains its own bindings; existing defaults are installed on first use.\n"
-           << "Shared bindings and unbound actions are allowed; Camera exposes ABXY look directions.\n"
-           << "Camera/touch tuning, binding tools, remapped prompts and display settings are included.\n"
-           << "Low-memory terrain textures require saving options and fully restarting the game.\n"
-           << "Mesh optimizations skip fully hidden faces and reuse valid cached-chunk biome lookups.\n"
-           << "Controls-page navigation stays stock for recovery; other menus use the saved menu bindings.\n"
-           << "Container cancel uses a fresh press; opening releases cannot close containers.\n"
-           << "Experimental controls UI: an in-world Options graphics-allocation failure remains unresolved.\n";
-#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
-    }
-#endif
     std::copy(performance.begin(), performance.end(), result.code.begin() + performanceOffset);
     std::copy(lightLookup.begin(), lightLookup.end(), result.code.begin() + performanceOffset + updatePerformanceSize);
     const auto performanceTarget = [&](std::size_t offset) {
