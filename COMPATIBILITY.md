@@ -6,8 +6,10 @@ The European bootstrap base and update have been reported working on an Old 3DS 
 | --- | --- | --- | --- |
 | Base v0.1.0 | `KTR-P-BD3P` | `000400000017ca00` | 16 |
 | Update v9.11.0, game 1.9 | `KTR-U-BD3P` | `0004000e0017ca00` | 9392 |
+| USA base | `KTR-P-BD3E` | `00040000001B8700` | Exact executable profile; CIA version varies |
+| USA update v1.9.19 | `KTR-U-BD3E` | `0004000E001B8700` | 9408 |
 
-When the bootstrap update is installed, generate the IPS from the original update CIA. Generate from the base CIA only when no update is installed. Both use Luma directory `/luma/titles/000400000017CA00/`.
+When the bootstrap update is installed, generate the IPS from the original matching update CIA. Generate from the base CIA only when no update is installed. European BD3P inputs use `/luma/titles/000400000017CA00/`; USA BD3E inputs use `/luma/titles/00040000001B8700/`. The patcher derives and prints the destination from the detected title ID.
 
 The retail SMDH is marked New 3DS-only, and retail ExHeader settings are incompatible with this Old 3DS patch. Luma IPS does not replace either one. Existing bootstrap installations provide those prerequisites and should not be uninstalled.
 
@@ -45,7 +47,7 @@ Version 0.4.6 optimizes block lookup, deterministic climate work, compressed-rec
 
 Version 0.4.7 adds direct raw-light lookup, per-call inflate-context reuse and exact modulo-eight masking in biome-color generation. It keeps the same bootstrap requirements and LayeredFS shader files. The experimental biome-ready cache is excluded because a controlled neighbor-availability test produced stale colors. Context reuse reduced allocator traffic but raised peak live test allocations by up to 32 KiB in the sampled cases; low-memory hardware behavior remains unverified.
 
-Other regions and revisions are unverified. `--allow-similar` remains experimental for the base L + Circle Pad profile. The unified update controls and base-game CPP require their exact reference executables. Missing or ambiguous matches are rejected. DLC and already-patched inputs are unsupported.
+Other regions and revisions are unverified. The listed USA profiles use exact executable fingerprints; `--allow-similar` remains an experimental fallback for unknown base L + Circle Pad builds. The unified update controls and base-game CPP require their exact reference executables. Missing or ambiguous matches are rejected. DLC and already-patched inputs are unsupported.
 
 Azahar checks covered base-game CPP controls and connection failures, plus update startup, saved-world loading, movement, camera, and dropping. The update's CPP gameplay has not been checked in Azahar. Emulation cannot confirm the accessory's physical IR link, battery, calibration, or sleep/wake behavior.
 
