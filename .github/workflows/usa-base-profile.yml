@@ -1,0 +1,42 @@
+name: USA base profile validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/UsaBaseProfile.cpp"
+      - "CMakeLists.txt"
+      - "testing_files/base/**"
+      - ".github/workflows/usa-base-profile.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/UsaBaseProfile.cpp"
+      - "CMakeLists.txt"
+      - "testing_files/base/**"
+      - ".github/workflows/usa-base-profile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  usa-base-profile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ libssl-dev
+      - name: Configure USA base fixture test
+        run: >-
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+          -DMC3DS_USA_BASE_FIXTURE=${{ github.workspace }}/testing_files/base
+      - name: Build USA base profile test
+        run: cmake --build build --target usaBaseProfileTests --parallel 2
+      - name: Execute full USA base patch and IPS round-trip test
+        run: ctest --test-dir build -R usaBasePatchProfile --output-on-failure
