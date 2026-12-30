@@ -59,4 +59,31 @@ For the North American BD3E release, the correct source pair is the original USA
 
 Using the correct USA update does **not** make the existing European patch profile compatible. The current update patcher explicitly requires the European v9.11.0 executable SHA-256 and European normalized ExHeader profile. USA support requires a separately validated USA update profile, including all 13 named update anchors, the 57 patch signatures and byte guards, performance/worker/overlay ABI guards, BSS/chunk-table references, fixed-offset instruction checks, branch relationships, and injected-payload space checks. The masked signature audit above is only the first stage; it does not pass those complete checks.
 
-The USA update profile has not been enabled. Keep the region gate in place until those checks and automated patch/IPS round-trip tests pass.
+The USA update profile has not been enabled. Keep the region gate in place until those checks and automated patch/IPS round-trip tests pass.## USA update second-stage audit (2026-12-30)
+
+The checked-in USA update executable was also checked against deeper invariants in `PatchUpdateGame`, beyond the 57 signature matches above.
+
+**Checks that passed:**
+
+- All 13 named update anchors resolve uniquely.
+- All 57 update patch signatures resolve uniquely, and all 57 expected-instruction guards pass.
+- All 37 fixed-range SHA-256 ABI guards pass: 20 performance, 3 worker, and 14 overlay guards.
+- ExHeader segment relationships and executable size are internally consistent. Text starts at `0x100000`; text size is `0x818824`; the 4 KiB-aligned text extent is `0x819000`. All 2,012 bytes between text end and aligned end are zero.
+- The startup routine's two BSS boundary literals match the USA ExHeader.
+- The chunk table pointer is `0xB161A8`, lies within BSS range `0xA39B70–0xB3FC30`, and its 57-entry allocation fits. Four consumer references plus the initializer literal account for the five aligned references to the table pointer.
+- The native HID branch targets the matched accessory-status routine; the particle branch targets the matched particle-tick routine.
+- The accessory initialization flag literal resolves into writable data.
+- All fixed-offset instruction checks pass, including decompression flow, `CLayer::NextInt`, startup presentation values, nearby chunk rebuild dispatch, and overlay gates.
+- Payload placement computes to performance address `0x918BC0`; the update payload ends at code offset `0x818E58`, inside the aligned text extent.
+
+The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`, matching the supplied USA CIA fingerprint.
+
+**Remaining blockers before enabling this profile:**
+
+1. The USA update's normalized ExHeader profile hash is `eace2a245a1b35c35a2dbdf0dedf1ae0956df50984e43f2c9e1ee3ef334eb9bf`, different from the currently accepted European `systemProfileHash`. The capability/dependency differences must be explained and reviewed before accepting a separate USA profile.
+2. The update icon was not included in the checked-in fixture, so the SMDH format and platform-flags check has not been verified.
+3. The payload-space check also reserves room for the Luma LayeredFS injection. Its exact capacity condition must be checked against the source constant before claiming the complete patch function passes.
+4. A private-fixture test must execute the complete patch function, generate the IPS, apply it to the original USA executable, and verify exact reconstruction and rejection of modified inputs.
+5. The separate-title bootstrap CIA identity and installation path remain independent work; passing executable checks alone does not make a console-installable USA CIA.
+
+This audit narrows the USA update work substantially, but it does not enable USA patching. The region gate remains active until the remaining checks and output tests pass.
