@@ -41,3 +41,5 @@ jobs:
         run: cmake --build build-usa-update --target usaUpdateProfileTests --parallel 2
       - name: Execute USA update structural and IPS tests
         run: ctest --test-dir build-usa-update -R usaUpdateCandidateProfile --output-on-failure
+      - name: Print candidate profile fingerprint
+        run: ./build-usa-update/usaUpdateProfileTests "${{ github.workspace }}/testing_files/update"
