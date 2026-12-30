@@ -16,6 +16,9 @@ int main(int argc, char **argv) {
         if (code.size() != 9674752) {
             throw std::runtime_error("USA update executable fixture size mismatch");
         }
+        if (Mc3ds::Sha256(code) != Mc3ds::usaUpdateOriginalCodeHash) {
+            throw std::runtime_error("USA update executable fingerprint mismatch");
+        }
         if (Mc3ds::Sha256(icon) != "ff156583a012c962475909b01dadec5c356afa634a36f4c80a19bc4817b15972") {
             throw std::runtime_error("USA update icon fixture hash mismatch");
         }
@@ -25,6 +28,9 @@ int main(int argc, char **argv) {
             throw std::runtime_error("Experimental USA candidate was incorrectly marked as a released profile");
         }
         const auto ips = Mc3ds::CreateIpsPatch(code, result.code, result.ipsOverwriteRanges);
+        if (Mc3ds::Sha256(result.code) != "cd7186530cc1f392f44d86b4cb0b9da52b9991904ac9fd64aec542d0d23246e0") {
+            throw std::runtime_error("USA update patched output fingerprint changed");
+        }
         if (Mc3ds::ApplyIpsPatch(code, ips) != result.code) {
             throw std::runtime_error("USA update IPS round trip failed");
         }
