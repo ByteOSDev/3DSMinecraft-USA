@@ -1,0 +1,3 @@
+[submodule "community/numc3ds"]
+	path = community/numc3ds
+	url = https://github.com/wyndchyme/numc3ds.git
