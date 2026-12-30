@@ -369,7 +369,7 @@ void Mc3ds::RunPatcher(const TOptions &options) {
 
     auto arguments = std::vector<std::string>{"-v", "-y", "-n", "0", "--exheader=" + PathText(work / "exheader.bin"),
         "--exefsdir=" + PathText(work / "exefs")};
-    if (options.bootstrapCia && !options.dryRun) {
+    if ((options.bootstrapCia || options.exportComponents) && !options.dryRun) {
         arguments.push_back("--romfs=" + PathText(work / "romfs.bin"));
     }
     if (!seedDatabase.empty()) {
@@ -391,15 +391,15 @@ void Mc3ds::RunPatcher(const TOptions &options) {
     }
 
     const auto productCode = productMatch[1].str();
-    if (productCode.back() == 'E') {
+    const auto experimentalUsaBase = productCode == "KTR-P-BD3E" && !update && options.allowSimilar;
+    if (productCode.back() == 'E' && !experimentalUsaBase) {
         throw std::runtime_error(
-            "USA Minecraft CIA detected (BD3E). This fork is being prepared for North American support, "
-            "but verified USA executable patch profiles are not available yet. Do not use --allow-similar "
-            "or European IPS files; they are not compatible substitutes.");
+            "USA update or unapproved USA package detected. Only the fixture-validated USA base profile "
+            "can be tried experimentally with --allow-similar; USA update support is not ready.");
     }
-    if (productCode.back() != 'P') {
+    if (productCode.back() != 'P' && !experimentalUsaBase) {
         throw std::runtime_error("Unverified Minecraft region/revision: " + productCode +
-            ". Only the documented European BD3P profiles are currently supported.");
+            ". Only the documented European BD3P profiles and experimental USA base are supported.");
     }
     const auto exheader = ReadFile(work / "exheader.bin");
     if (Read64(exheader, 0x200) != applicationTitleId || Read64(exheader, 0x1c8) != metadata.titleId ||
@@ -492,6 +492,12 @@ void Mc3ds::RunPatcher(const TOptions &options) {
     auto outputStage = CWorkspace(outputDirectory);
     WriteFile(outputStage.path() / "code.ips", ipsPatch);
     WriteText(outputStage.path() / "report.txt", reportText);
+    if (options.exportComponents) {
+        WriteFile(outputStage.path() / "code.bin", patched.code);
+        WriteFile(outputStage.path() / "exheader.bin", patched.exheader);
+        WriteFile(outputStage.path() / "icon.bin", patched.icon);
+        std::filesystem::copy_file(work / "romfs.bin", outputStage.path() / "romfs.bin");
+    }
     if (options.bootstrapCia) {
         std::filesystem::copy_file(work / "bootstrap.cia", outputStage.path() / "bootstrap.cia");
         if (Sha256File(outputStage.path() / "bootstrap.cia") != bootstrapHash) {
@@ -509,6 +515,11 @@ void Mc3ds::RunPatcher(const TOptions &options) {
 
     ReplaceOutputFile(outputStage.path() / "report.txt", reportPath);
     ReplaceOutputFile(outputStage.path() / "code.ips", ipsPath);
+    if (options.exportComponents) {
+        for (const auto &name : {"code.bin", "exheader.bin", "icon.bin", "romfs.bin"}) {
+            ReplaceOutputFile(outputStage.path() / name, outputDirectory / name);
+        }
+    }
     if (Sha256File(ipsPath) != ipsHash) {
         throw std::runtime_error("Published replacement files failed their checksums");
     }
