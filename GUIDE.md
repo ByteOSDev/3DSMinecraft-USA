@@ -45,6 +45,21 @@ python3 scripts/buildNativeMenuPrototype.py --stock-code /path/to/stock/code.bin
 
 The stock fixture directory contains `exheader.bin`, `exefs/code.bin` and `exefs/icon.bin`. On Windows the fixture tool is `build/Release/buildRuntimeFixture.exe`. Both executables and the baseline IPS are hash-guarded. The prototype builder reads `code.ips` beside the baseline executable, or an explicit `--baseline-ips` path. Do not pass a separate `--overlay` payload: this candidate includes the overlay in the integrated build. No game executable is distributed with the release.
 
+## North American (USA) BD3E inputs
+
+The PC patcher has exact executable profiles for the USA base and its matching v1.9.19 update. Use the original USA base CIA when no update is installed, or the original USA update CIA when that update is installed. Do not substitute the European update or use `--allow-similar` for these known USA inputs.
+
+For a local profile check and IPS build, use the corresponding original CIA:
+
+```sh
+./mc3ds-patcher "$HOME/Downloads/MC_N3DS.cia" --tools-dir "$HOME/MC-O3DS-Test/tools" -o "usa-base-ips"
+./mc3ds-patcher "$HOME/Downloads/Update - mc.piratelegit.cia" --tools-dir "$HOME/MC-O3DS-Test/tools" -o "usa-update-ips"
+```
+
+Run only the command matching the installed game version. Each output folder contains `code.ips` and `report.txt`. The USA source title maps to Luma directory `/luma/titles/00040000001B8700/`; the European source uses `/luma/titles/000400000017CA00/`. The report prints the detected destination.
+
+**Important:** this validates the source executable patch and its IPS, not the complete Old 3DS installation. The NuMC3DS package targets the separate title ID `000400000F4D434F`; use the dedicated package builder to combine the USA compatibility IPS with the community build. Do not copy the raw USA IPS directly into that separate-title folder. The merged package and bootstrap/install path still require their own validation, including physical Old 3DS testing. See [USA compatibility](USA_COMPATIBILITY.md) and the separate packager documentation.
+
 ## Before you start
 
 You need a console with CFW and your own original Minecraft base CIA. If you want the update, you need its original CIA too. Back up your saves before installing or changing titles. The bootstrap CIAs use the same title IDs as the game and require CFW with signature patches.
