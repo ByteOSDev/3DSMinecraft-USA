@@ -45,7 +45,12 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
         "Update controls are now configurable in Options > Controls; omit --controls when building the update");
     const auto inputHash = Sha256(code);
     const auto known = inputHash == updateOriginalCodeHash;
-    Require(known, "In-game controls require the exact supported v9.11.0 update executable; --allow-similar cannot bypass its ABI checks. SHA-256: " + inputHash);
+#ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
+    const auto usaCandidate = inputHash == "7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0";
+#else
+    const auto usaCandidate = false;
+#endif
+    Require(known || usaCandidate, "In-game controls require an exact supported update executable; --allow-similar cannot bypass its ABI checks. SHA-256: " + inputHash);
     static_cast<void>(allowSimilar);
     Require(exheader.size() == 0x800, "Expected a complete update extended header");
     auto normalizedHeader = exheader;
@@ -299,7 +304,7 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
     //Legacy bootstrap updates contain control code here, including nonzero bytes where stock has zeros.
     result.ipsOverwriteRanges.push_back({controlsOffset, 0x120});
     auto report = std::ostringstream{};
-    report << "Executable SHA-256: " << inputHash << "\nProfile: European v9.11.0 update"
+    report << "Executable SHA-256: " << inputHash << "\nProfile: " << (usaCandidate ? "experimental USA v1.9 update candidate" : "European v9.11.0 update")
            << (known ? " reference executable\n" : " experimental signature match\n")
            << "Controls: in-game mode selection and per-mode gameplay/menu bindings\n";
     for (const auto &location : locations) {
