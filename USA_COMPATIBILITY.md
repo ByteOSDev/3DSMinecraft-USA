@@ -80,10 +80,10 @@ The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb
 
 **Remaining blockers before enabling this profile:**
 
-1. The USA update's normalized ExHeader profile hash is `eace2a245a1b35c35a2dbdf0dedf1ae0956df50984e43f2c9e1ee3ef334eb9bf`, different from the currently accepted European `systemProfileHash`. The capability/dependency differences must be explained and reviewed before accepting a separate USA profile.
+1. The update-specific header normalization in `PatchUpdateGame` clears ExHeader bytes `0x0E` and `0x0F` before hashing. Comparing the USA base and update headers after applying that exact normalization shows no remaining differences in the hashed `0x000–0x3FF` profile region. The earlier concern that the USA update profile hash differed was caused by omitting this update-specific normalization; it is not a blocker.
 2. The update icon was not included in the checked-in fixture, so the SMDH format and platform-flags check has not been verified.
-3. The payload-space check also reserves room for the Luma LayeredFS injection. Its exact capacity condition must be checked against the source constant before claiming the complete patch function passes.
+3. The Luma LayeredFS reservation is `0x114` bytes. The USA update's calculated remaining text padding after the update payload is `0x1A8` bytes, so the source's payload-space inequality is satisfied.
 4. A private-fixture test must execute the complete patch function, generate the IPS, apply it to the original USA executable, and verify exact reconstruction and rejection of modified inputs.
 5. The separate-title bootstrap CIA identity and installation path remain independent work; passing executable checks alone does not make a console-installable USA CIA.
 
-This audit narrows the USA update work substantially, but it does not enable USA patching. The region gate remains active until the remaining checks and output tests pass.
+This audit indicates that the USA update passes the executable-level structural, signature, ABI, branch, BSS, and payload-space checks inspected so far. It still does not enable USA patching: the icon check, complete patch-function execution, IPS round-trip tests, and separate-title bootstrap/install validation remain outstanding.
