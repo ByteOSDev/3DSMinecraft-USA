@@ -122,3 +122,20 @@ The original ExeFS icon sections were extracted from the supplied USA base and u
 Both fixtures have the expected SMDH size (`0x36C0`) and magic (`SMDH`). Both report SMDH version 0, region-lockout mask `0x00000002` (North America), zero match-maker identifiers, zero flags, EULA version 0, and StreetPass ID `0x000011C1`. The SHA-256 values match the ExeFS icon-section hashes recorded during extraction.
 
 This closes the missing-icon fixture and SMDH header/region-mask audit items. It does not establish that the complete USA patch functions work or that a generated CIA is installable. The BD3E region gate remains active; end-to-end patch execution, IPS apply/reconstruction tests, and separate-title bootstrap/install validation are still required.
+
+
+## End-to-end test harness added (2026-12-30)
+
+A dedicated optional CMake test target, `usaBaseProfileTests`, has been added. It loads the private USA base fixture files (`code.bin`, `exheader.bin`, and `USA_base_icon.bin`), invokes the complete `PatchGame` function using the guarded similar-profile path, generates an IPS, and verifies that applying the IPS exactly reconstructs the patched executable. It also checks that already-patched input and a modified signature target are rejected.
+
+To run it in a local source checkout:
+
+```sh
+cmake -S . -B build -DBUILD_TESTING=ON -DMC3DS_USA_BASE_FIXTURE=/path/to/testing_files/base
+cmake --build build --target usaBaseProfileTests
+ctest --test-dir build -R usaBasePatchProfile --output-on-failure
+```
+
+**This test has been added but has not yet been built or executed.** Its existence is not evidence that the patch function passes. It deliberately does not change the runtime BD3E gate or declare the USA base profile supported.
+
+The update path has a separate hard blocker in `PatchUpdateGame`: it currently requires the exact European update executable hash before any signature or structural checks. The USA update hash must not be admitted until a corresponding update-profile test exercises the full function and validates the generated IPS. The base test does not cover the update, bootstrap CIA metadata, title identity, or installation.
