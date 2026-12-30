@@ -46,7 +46,7 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
     const auto inputHash = Sha256(code);
     const auto known = inputHash == updateOriginalCodeHash;
 #ifdef MC3DS_VALIDATE_USA_UPDATE_PROFILE
-    const auto usaCandidate = inputHash == "7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0";
+    const auto usaCandidate = !known && code.size() == 9674752;
 #else
     const auto usaCandidate = false;
 #endif
