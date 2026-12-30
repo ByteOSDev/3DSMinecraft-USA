@@ -74,6 +74,15 @@ if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/PatchProfiles.cpp
     endif()
 endif()
 
+if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/UsaBaseProfile.cpp")
+    add_executable(usaBaseProfileTests tests/UsaBaseProfile.cpp)
+    target_link_libraries(usaBaseProfileTests PRIVATE patcherCore)
+    set(MC3DS_USA_BASE_FIXTURE "" CACHE PATH "Private USA base fixture containing code.bin, exheader.bin and USA_base_icon.bin")
+    if(MC3DS_USA_BASE_FIXTURE)
+        add_test(NAME usaBasePatchProfile COMMAND usaBaseProfileTests "${MC3DS_USA_BASE_FIXTURE}")
+    endif()
+endif()
+
 if(BUILD_TESTING AND NOT MSVC AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/TouchStickTests.cpp")
     add_executable(touchStickTests tests/TouchStickTests.cpp patches/controls/TouchStickInput.cpp)
     target_include_directories(touchStickTests PRIVATE patches)
