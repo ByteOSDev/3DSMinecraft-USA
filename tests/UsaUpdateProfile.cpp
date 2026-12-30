@@ -3,6 +3,10 @@
 #include <iostream>
 #include <stdexcept>
 
+#ifndef MC3DS_VALIDATE_USA_UPDATE_PROFILE
+#error "USA update candidate test must be compiled with its isolated validation flag"
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         std::cerr << "Usage: usaUpdateProfileTests <USA update fixture directory>\n";
