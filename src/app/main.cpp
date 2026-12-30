@@ -14,7 +14,8 @@ void Mc3ds::PrintHelp() {
                  "  -o, --output DIRECTORY  Output folder for generated files\n"
                  "  --controls MODE        Base only: l-circle-pad (default) or circle-pad-pro\n"
                  "  --overlay              Legacy update flag; choose overlay in-game instead\n"
-                 "  --bootstrap-cia        Also build a one-time installable bootstrap CIA\n"                 "  --export-components    Export patched code.bin, exheader.bin, icon.bin and RomFS\n"
+                 "  --bootstrap-cia        Also build a one-time installable bootstrap CIA\n"
+                 "  --export-components    Export patched code.bin, exheader.bin, icon.bin and RomFS\n"
                  "  --tools-dir DIRECTORY   Folder containing ctrtool and makerom\n"
                  "  --seeddb FILE           Local seeddb.bin for encrypted titles\n"
                  "  --seed-file FILE        Local 16-byte title seed instead of seeddb\n"
@@ -23,11 +24,11 @@ void Mc3ds::PrintHelp() {
                  "  -h, --help              Show this help\n\n"
                  "The input is never modified. code.ips and report.txt are replaced.\n"
                  "Bootstrap CIAs are created only with --bootstrap-cia and never overwritten.\n"
-                 "Supports the European v0.1.0 base game and v9.11.0 update; USA base is experimental and requires --allow-similar.\n"
-                 "The update selects control modes and bindings in Options > Controls.\n"
-                 "Build the bootstrap base first; add the update if you use it.\n"
-                 "For later IPS changes, use the original CIA matching the installed update.\n"
-                 "Copy code.ips to /luma/titles/000400000017CA00/ with game patching enabled.\n"
+                 "Supports documented European BD3P profiles and exact USA BD3E base/update executable profiles.\n"
+                 "USA profiles pass local patch and IPS round-trip tests; physical Old 3DS installation testing remains outstanding.\n"
+                 "USA Luma destination: /luma/titles/00040000001B8700/. European destination: /luma/titles/000400000017CA00/.\n"
+                 "The report prints the detected destination. Use the original CIA matching the installed base/update.\n"
+                 "Do not use --allow-similar for the known USA profiles.\n"
                  "Install bootstrap.cia with FBI once if you generated it. See GUIDE.md.\n";
 }
 
