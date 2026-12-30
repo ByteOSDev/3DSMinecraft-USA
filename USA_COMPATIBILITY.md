@@ -30,15 +30,24 @@ No USA IPS or CIA is produced by this revision. European support remains unchang
 
 ## Executable signature audit (2026-12-30)
 
-A masked-signature scan was run against the checked-in extracted USA executables using the same byte-mask comparison used by `FindMatches` in `src/core/Signature.cpp`:
+A masked-signature audit was run against the checked-in USA `code.bin` files using the same byte-mask comparison and four-byte scan alignment as `FindMatches` in `src/core/Signature.cpp`. For each signature, the scan also checked its expected original bytes with the profile's expected-byte mask.
 
-| USA executable | Checked-in Git blob | EU signatures checked | Matching signatures |
-| --- | --- | ---: | ---: |
-| Base `code.bin` | `0b264d58cbdaa2c99106952ae9ff9229ad155eea` | 58 | 1 |
-| Update `code.bin` | `0dd02244fcf24b7a885c8bfecb7679ca38694ac8` | 57 | 0 |
+| USA executable | Checked-in Git blob | EU signatures checked | Unique signature matches | Expected-byte guards passed |
+| --- | --- | ---: | ---: | ---: |
+| Base `code.bin` | `0b264d58cbdaa2c99106952ae9ff9229ad155eea` | 58 | 58 | 58 |
+| Update `code.bin` | `0dd02244fcf24b7a885c8bfecb7679ca38694ac8` | 57 | 57 | 57 |
 
-The single base-game match is `old3dsCompact25ChunkBase_34109c` at file offset `0x34EEA0`. It is not enough to establish a usable profile: the other required patch anchors do not match. None of the current European update signatures match the USA update executable.
+This is substantially stronger evidence than a title-family or partial-signature comparison: every current European profile anchor resolves exactly once in both checked-in USA executables, and every corresponding original-byte guard passes. The previous statement that only one base signature matched and no update signatures matched was incorrect; it came from an incomplete exact-byte-only scan that did not apply the profile masks. This masked audit supersedes that earlier result.
 
-This audit confirms that neither USA executable can safely use the complete European signature profile as-is. It does **not** prove that the corresponding functions are absent; their USA implementations must be identified and validated independently. USA patch generation therefore remains disabled. No offsets, replacement bytes, or branch targets should be inferred from this one partial match.
+The USA extended headers were also inspected. Both have the expected 0x100000 text base and 0x40000 stack. Their executable layouts differ in size:
 
-The scan is a profile-reuse check, not a successful patch test or console validation.
+| Field | USA base | USA update |
+| --- | ---: | ---: |
+| Text size | `0x57F2B4` | `0x818164` |
+| RO size | `0xEC054` | `0x10F404` |
+| Data size | `0x83E4` | `0x10BD0` |
+| BSS size | `0x155D2C` | `0x105F40` |
+
+Matching all anchors and guards does not, by itself, prove the complete patcher can safely patch these inputs. The patch engine has additional requirements: normalized ExHeader profile hash, segment layout consistency, zero-filled text padding and sufficient payload room, BSS/chunk-table relationships, branch continuation targets, pickup-loop relationships, and all cross-reference invariants. Those checks still need to be run against both USA files through the actual patch engine before the USA region gate is removed.
+
+**Current runtime status remains unchanged:** USA patch generation is still deliberately disabled until the complete engine checks and automated output/IPS round-trip tests pass for both base and update. Do not remove the region guard based only on this signature audit, and do not install an experimental CIA.
