@@ -6,7 +6,7 @@ This patcher makes a Luma `code.ips` file for Minecraft: New Nintendo 3DS Editio
 
 **New to this? Start with the [beginner guide](NOOB_GUIDE.md).** The [detailed setup guide](GUIDE.md) covers PC commands, source builds and release packaging.
 
-You need your own original European Minecraft base CIA and a console with CFW. For first-time setup, add `--bootstrap-cia` to make the base CIA, and make the matching update CIA if you use the update. Install those CIAs once with FBI. No game files, keys, or seeds are included.
+You need your own original Minecraft base CIA and a console with CFW. The documented European BD3P and North American BD3E base/update executable profiles are supported by the PC IPS patcher. USA bootstrap/install compatibility has separate requirements; check [USA compatibility](USA_COMPATIBILITY.md) before installing anything. No game files, keys, or seeds are included.
 
 Prefer a window? Run `mc3ds-gui.py` with Python and PySide6. The GUI walks through both the first-time CIA setup and later IPS updates. See the [GUI steps](GUIDE.md#use-the-gui) to get it running.
 
@@ -16,7 +16,7 @@ The release IPS includes all four input modes, including ABXY camera, in the ded
 
 The PC patcher still generates the earlier **Options > Controls** update payload and the two base-only control profiles. Use it for bootstrap CIA creation, then install the downloaded release IPS for the latest native menu and chunk settings. See the [setup guide](GUIDE.md#make-the-luma-patch).
 
-The patcher currently supports the European base game v0.1.0 and update v9.11.0. For a North American console/game installation, the intended source is the matching USA (BD3E) base CIA and its official USA update CIA—not the European update. The supplied USA update is version 9408; it is not interchangeable with the European v9.11.0 executable. USA inputs are currently detected and rejected safely while their separate executable profile and patch-layout checks are completed. Do not force the European IPS or use `--allow-similar` as a workaround. See [USA compatibility](USA_COMPATIBILITY.md) for the current audit.
+The PC patcher recognizes the documented European BD3P profiles and exact North American BD3E base and v1.9.19 update executable profiles. Both USA profiles pass complete local patch/IPS round-trip tests and production-pipeline dry runs without `--allow-similar`. This is software validation, not confirmation of bootstrap installation or physical Old 3DS operation. Use the matching USA base/update pair; the USA update is CIA version 9408 and is not interchangeable with the European v9.11.0 update. USA Luma IPS files belong in `/luma/titles/00040000001B8700/`; European files belong in `/luma/titles/000400000017CA00/`. The patcher reports the detected destination. See [USA compatibility](USA_COMPATIBILITY.md).
 
 The current controls revision adds persistent per-mode gameplay/menu button bindings, button chords, unbinding, and reset-to-defaults to the native update settings page. It preserves the existing performance patches and bootstrap layout. The base-only settings UI and physical Circle Pad Pro validation are not included in this revision. See [controls](INPUTS_EXPLAINED.md).
 

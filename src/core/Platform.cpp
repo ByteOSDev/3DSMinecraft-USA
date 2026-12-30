@@ -10,11 +10,16 @@
 #include <windows.h>
 #else
 #include <fcntl.h>
-#include <linux/fs.h>
 #include <sys/stat.h>
-#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#include <stdio.h>
+#else
+#include <sys/syscall.h>
+#include <linux/fs.h>
+#endif
 #endif
 
 namespace Mc3ds {
@@ -215,8 +220,15 @@ std::filesystem::path Mc3ds::ExecutableDirectory() {
     if (length == 0 || length >= buffer.size()) {
         throw std::runtime_error("Cannot locate patcher executable");
     }
-
     return std::filesystem::path(std::wstring(buffer.data(), length)).parent_path();
+#elif defined(__APPLE__)
+    std::uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    auto buffer = std::vector<char>(size);
+    if (_NSGetExecutablePath(buffer.data(), &size) != 0) {
+        throw std::runtime_error("Cannot locate patcher executable");
+    }
+    return std::filesystem::canonical(buffer.data()).parent_path();
 #else
     return std::filesystem::canonical("/proc/self/exe").parent_path();
 #endif
@@ -226,6 +238,11 @@ void Mc3ds::PublishFile(const std::filesystem::path &staged, const std::filesyst
 #ifdef _WIN32
     if (!MoveFileExW(staged.c_str(), destination.c_str(), MOVEFILE_WRITE_THROUGH)) {
         throw std::runtime_error("Cannot publish bootstrap CIA. Check free space, permissions, and existing files.");
+    }
+#elif defined(__APPLE__)
+    if (renamex_np(staged.c_str(), destination.c_str(), RENAME_EXCL) != 0) {
+        throw std::runtime_error("Cannot publish bootstrap CIA without replacing an existing file: " +
+            std::error_code(errno, std::generic_category()).message());
     }
 #else
     if (syscall(SYS_renameat2, AT_FDCWD, staged.c_str(), AT_FDCWD, destination.c_str(), RENAME_NOREPLACE) != 0) {

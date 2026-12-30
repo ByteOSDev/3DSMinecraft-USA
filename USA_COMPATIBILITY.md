@@ -1,19 +1,31 @@
 # North American (USA) compatibility
 
+# Current verified status (2026-12-30)
+
+This section supersedes earlier status statements in the historical audit entries below.
+
+- The USA base (`KTR-P-BD3E`, title ID `00040000001B8700`) and USA update (`KTR-U-BD3E`, title ID `0004000E001B8700`) are recognized by exact executable profiles.
+- Complete base and update patch-profile tests pass, including IPS generation, IPS round-trip reconstruction, and modified/already-patched input rejection.
+- Production-pipeline dry runs passed for both supplied USA inputs without `--allow-similar`.
+- USA update CIA SHA-256: `4a8f834fa2f6f3cab246741da754eae3b530ad22faf690ca5f1f0d23337a3e57`. Extracted executable SHA-256: `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`.
+- Both USA IPS outputs target `/luma/titles/00040000001B8700/`; the update title ID is mapped to its application title ID.
+- These results establish local software/profile validation only. They do not establish that the separate-title bootstrap is installable or that the merged NuMC3DS package works on physical Old 3DS hardware.
+- Do not use the European title directory `000400000017CA00` for USA content. Do not use `--allow-similar` for the known USA profiles.
+
 ## Known USA inputs
 
 The following original CIA files were supplied for compatibility investigation:
 
 | Input | Title ID | Product code | CIA SHA-256 |
 | --- | --- | --- | --- |
-| Base game | `00040000001B8700` | `KTR-P-BD3E` | `a4e5972ee52adfc316606f6edba7d19228eba0fe9e828d9584acc752c876650b` |
-| Official update | `0004000E001B8700` | `KTR-U-BD3E` | `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0` |
+| Base game | `00040000001B8700` | `KTR-P-BD3E` | `e6f65604a23bbcc8dda0db1d284262448b6240d5c99919eab09bc50cd8e9b0e4` |
+| Official update | `0004000E001B8700` | `KTR-U-BD3E` | `4a8f834fa2f6f3cab246741da754eae3b530ad22faf690ca5f1f0d23337a3e57` |
 
 The supplied CIA preflight reported valid IVFC integrity levels for both RomFS partitions. The base CIA reports version metadata separately from the update; the update reports CIA version 9408.
 
 ## Current status
 
-**USA patch generation is not implemented yet.** The European profiles in `src/data/SignatureData.h` and `src/data/UpdatePatchData.h` contain executable signatures, expected original bytes, and layout assumptions specific to European builds. A matching title family or similar-looking disassembly is not sufficient to reuse those offsets safely.
+**Historical status (superseded by the integration report below):** USA patch generation was not implemented at the time of this audit. The European profiles in `src/data/SignatureData.h` and `src/data/UpdatePatchData.h` contain executable signatures, expected original bytes, and layout assumptions specific to European builds. A matching title family or similar-looking disassembly is not sufficient to reuse those offsets safely.
 
 The patcher now identifies the USA `BD3E` product-code suffix and stops with an explicit diagnostic before attempting European patch signatures. Unknown non-European regions are also rejected. Do not use `--allow-similar` as a substitute for a USA profile.
 
@@ -50,7 +62,7 @@ The USA extended headers were also inspected. Both have the expected 0x100000 te
 
 The second-stage audits below have now checked the additional structural requirements against both USA executables: segment layout, text padding, BSS boundaries, chunk-table references, branch relationships, and the container/worker/performance/overlay ABI guards. These checks pass for the supplied executable pair. The actual patch functions have not yet been executed end-to-end against the USA fixtures, and output/IPS round-trip tests remain outstanding. Both SMDH icon fixtures have since been added and validated; see the icon audit below.
 
-**Current runtime status:** the BD3E region gate remains active. Do not install an experimental CIA.
+**Historical status (superseded below):** the BD3E region gate was active at this audit stage.
 
 
 ## Which update should be used?
@@ -59,7 +71,7 @@ For the North American BD3E release, the correct source pair is the original USA
 
 Using the correct USA update is necessary, but the current source still whitelists only the European v9.11.0 executable SHA-256 in `PatchUpdateGame`. The USA update now passes the separately audited signature, header-normalization, ABI, BSS/chunk-table, fixed-offset, branch, and payload-space checks documented below. It still needs its original SMDH icon fixture and end-to-end patch/IPS round-trip validation before the USA hash can be added to the supported update profile.
 
-The USA update profile has not been enabled. Keep the region gate in place until those final tests pass.## USA update second-stage audit (2026-12-30)
+The USA update profile was not enabled at this audit stage; see the later integration report.## USA update second-stage audit (2026-12-30)
 
 The checked-in USA update executable was also checked against deeper invariants in `PatchUpdateGame`, beyond the 57 signature matches above.
 
@@ -76,7 +88,7 @@ The checked-in USA update executable was also checked against deeper invariants 
 - All fixed-offset instruction checks pass, including decompression flow, `CLayer::NextInt`, startup presentation values, nearby chunk rebuild dispatch, and overlay gates.
 - Payload placement computes to performance address `0x918BC0`; the update payload ends at code offset `0x818E58`, inside the aligned text extent.
 
-The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`, matching the supplied USA CIA fingerprint.
+The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`, matching the extracted executable fingerprint (not the CIA file hash).
 
 **Remaining blockers before enabling this profile:**
 
@@ -117,11 +129,11 @@ The original ExeFS icon sections were extracted from the supplied USA base and u
 | Fixture | Path | Size | SHA-256 |
 | --- | --- | ---: | --- |
 | Base | `testing_files/base/USA_base_icon.bin` | 14,016 bytes | `0365a29ab9780eda57903c63576890d933540b01c5d9274c28f97a5462426f02` |
-| Update | `testing_files/update/USA_update_icon.bin` | 14,016 bytes | `ff156583a012c962475909b01daadec5c356afa634a36f4c80a19bc4817b15972` |
+| Update | `testing_files/update/USA_update_icon.bin` | 14,016 bytes | `ff156583a012c962475909b01dadec5c356afa634a36f4c80a19bc4817b15972` |
 
 Both fixtures have the expected SMDH size (`0x36C0`) and magic (`SMDH`). Both report SMDH version 0, region-lockout mask `0x00000002` (North America), zero match-maker identifiers, zero flags, EULA version 0, and StreetPass ID `0x000011C1`. The SHA-256 values match the ExeFS icon-section hashes recorded during extraction.
 
-This closes the missing-icon fixture and SMDH header/region-mask audit items. It does not establish that the complete USA patch functions work or that a generated CIA is installable. The BD3E region gate remains active; end-to-end patch execution, IPS apply/reconstruction tests, and separate-title bootstrap/install validation are still required.
+This closes the missing-icon fixture and SMDH header/region-mask audit items. It does not establish that the complete USA patch functions work or that a generated CIA is installable. The BD3E region gate remained active at this audit stage; later end-to-end tests are recorded below.
 
 
 ## End-to-end test harness added (2026-12-30)
@@ -139,3 +151,172 @@ ctest --test-dir build -R usaBasePatchProfile --output-on-failure
 **This test has been added but has not yet been built or executed.** Its existence is not evidence that the patch function passes. It deliberately does not change the runtime BD3E gate or declare the USA base profile supported.
 
 The update path has a separate hard blocker in `PatchUpdateGame`: it currently requires the exact European update executable hash before any signature or structural checks. The USA update hash must not be admitted until a corresponding update-profile test exercises the full function and validates the generated IPS. The base test does not cover the update, bootstrap CIA metadata, title identity, or installation.
+
+---
+
+## USA integration progress report (2026-12-30)
+
+This section supersedes earlier status statements where subsequent tests
+have completed additional validation. It does not imply hardware validation.
+
+### 1. USA base identification
+
+The selected base CIA is:
+
+`~/Downloads/MC_N3DS.cia`
+
+Verified CIA metadata:
+
+- Product code: `KTR-P-BD3E`
+- Title ID: `00040000001B8700`
+- CIA SHA-256:
+  `e6f65604a23bbcc8dda0db1d284262448b6240d5c99919eab09bc50cd8e9b0e4`
+
+Extracted base executable:
+
+- SHA-256:
+  `a4e5972ee52adfc316606f6edba7d19228eba0fe9e828d9584acc752c876650b`
+- Matches `testedCodeHash` in `src/patching/Patches.h`.
+
+The USA base executable is therefore recognized by its exact fingerprint.
+The complete base patch test was changed to call `PatchGame` with
+`allowSimilar=false` and passed.
+
+### 2. USA base pipeline integration
+
+Updated `src/app/Pipeline.cpp`:
+
+- USA base recognition no longer requires `--allow-similar`.
+- The USA base region gate recognizes `KTR-P-BD3E`.
+- Unknown executable fingerprints remain subject to the normal
+  `PatchGame` rejection unless the user explicitly enables
+  `--allow-similar`.
+- The separate USA update recognition condition remains unchanged.
+
+The following command completed successfully without `--allow-similar`:
+
+`./build/mc3ds-patcher "$HOME/Downloads/MC_N3DS.cia" --tools-dir "$HOME/MC-O3DS-Test/tools" --dry-run`
+
+The patcher reported:
+
+- Profile: tested executable
+- Control mode: l-circle-pad
+- Patched executable SHA-256:
+  `a1c746e9efbf8bd8d26deb5abe33e1944c9cfd579f8233239536d0166e3b5740`
+- Dry run passed; no replacement files were written.
+
+### 3. Automated test status
+
+A full CMake build completed successfully.
+
+All four CTest tests passed:
+
+1. `runtimeControlSettings`
+2. `extendedSettings`
+3. `usaUpdateCandidateProfile`
+4. `usaBasePatchProfile`
+
+The USA base test verifies:
+
+- Complete patch-function execution.
+- IPS generation and round-trip reconstruction.
+- Expected output changes.
+- Rejection of already-patched executable input.
+- Rejection when a guarded signature is modified.
+- Exact USA base fingerprint recognition without `--allow-similar`.
+
+The USA update candidate test verifies its exact executable fingerprint,
+structural checks, IPS generation, round-trip reconstruction, and
+modified-input rejection.
+
+These are executable-level and software tests, not console tests.
+
+### 4. USA update executable
+
+The checked-in USA update fixture is:
+
+`testing_files/update/code.bin`
+
+Its SHA-256 is:
+
+`7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`
+
+This matches `usaUpdateOriginalCodeHash` in
+`src/patching/UpdatePatches.cpp` / `src/patching/Patches.h`.
+
+The update candidate profile test passes.
+
+The previously inspected `Update - Minecraft - New Nintendo 3DS Edition.legit.cia`
+was identified by the patcher as a European v9.11.0 update, not the USA
+update. It must not be used as the USA compatibility input.
+
+A verified USA update CIA still needs to be supplied and tested through
+the complete production pipeline.
+
+### 5. NuMC3DS community build
+
+The NuMC3DS submodule build completed successfully on macOS.
+
+Build location:
+
+`community/numc3ds/build/out/00040000001B8700/`
+
+Produced files include:
+
+- `code.ips`
+- `romfs/`
+- `romfs/numc3ds/native.bin`
+
+The community IPS and ROMFS have not yet been merged with a USA
+compatibility IPS.
+
+### 6. Separate-title package design
+
+The packager is:
+
+`Minecraft3DS-O3DS-Patcher/tools/package_numc3ds.py`
+
+It targets the separate Old 3DS title:
+
+`000400000F4D434F`
+
+It requires:
+
+- Original USA 1.9.19 update `code.bin`.
+- Compatibility IPS generated by the USA patcher.
+- NuMC3DS community build directory.
+
+The packager verifies the original update executable against:
+
+`7e58f876a531428b484a4a71bdca364413ce86c6bb63250ca375605e41f260f0`
+
+It merges the compatibility IPS and community IPS, rejects conflicting
+byte writes, applies the merged writes to the original executable, and
+stages the result under:
+
+`luma/titles/000400000F4D434F/`
+
+It also copies the community ROMFS and writes `PACKAGE-INFO.txt`.
+
+The packager has not yet been run with a real USA compatibility IPS.
+Its output and merged executable have therefore not yet been validated.
+
+### 7. Remaining work
+
+- Obtain and verify the correct USA update CIA.
+- Run the USA update through the production patcher without
+  `--allow-similar`.
+- Generate its compatibility IPS.
+- Verify the update's separate-title bootstrap/install metadata.
+- Run the NuMC3DS IPS merger against the verified USA update executable.
+- Confirm the merged IPS round trip and inspect the resulting package.
+- Update stale CLI help and documentation that still describe the USA
+  base as experimental or reference the European Luma title ID.
+- Validate the complete installation on an original 3DS with Luma.
+
+### Current safety boundary
+
+No experimental CIA has been declared install-ready.
+No merged USA community package has been validated on hardware.
+The successful USA base dry run does not establish that the USA update
+or complete separate-title installation works.

@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
             throw std::runtime_error("USA base icon fixture hash mismatch");
         }
 
-        const auto result = Mc3ds::PatchGame(code, header, icon, true, Mc3ds::EControlMode::L_CIRCLE_PAD, false);
+        const auto result = Mc3ds::PatchGame(code, header, icon, false, Mc3ds::EControlMode::L_CIRCLE_PAD, false);
         const auto ips = Mc3ds::CreateIpsPatch(code, result.code, result.ipsOverwriteRanges);
         if (Mc3ds::ApplyIpsPatch(code, ips) != result.code) {
             throw std::runtime_error("USA base IPS round trip did not reproduce the patched executable");

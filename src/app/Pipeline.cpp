@@ -391,7 +391,7 @@ void Mc3ds::RunPatcher(const TOptions &options) {
     }
 
     const auto productCode = productMatch[1].str();
-    const auto experimentalUsaBase = productCode == "KTR-P-BD3E" && !update && options.allowSimilar;
+    const auto experimentalUsaBase = productCode == "KTR-P-BD3E" && !update;
     const auto usaUpdatePackage = productCode == "KTR-U-BD3E" && update;
     if (productCode.back() == 'E' && !experimentalUsaBase && !usaUpdatePackage) {
         throw std::runtime_error(
