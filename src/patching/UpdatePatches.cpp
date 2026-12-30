@@ -300,9 +300,10 @@ Mc3ds::TPatchResult Mc3ds::PatchUpdateGame(const TBytes &code, const TBytes &exh
     //Legacy bootstrap updates contain control code here, including nonzero bytes where stock has zeros.
     result.ipsOverwriteRanges.push_back({controlsOffset, 0x120});
     auto report = std::ostringstream{};
-    report << "Executable SHA-256: " << inputHash << "\nProfile: " << (usaCandidate ? "experimental USA v1.9 update candidate" : "European v9.11.0 update")
-           << (known ? " reference executable\n" : " experimental signature match\n")
-           << "Controls: in-game mode selection and per-mode gameplay/menu bindings\n";
+    report << "Executable SHA-256: " << inputHash << "\nProfile: " << (usaCandidate ? "USA 1.9.19 v9.12.0 update" : "European v9.11.0 update")
+           << (known ? " reference executable\n" : " exact USA profile match\n")
+           << (usaCandidate ? "Controls: stock USA controls; configurable controls UI is not included\n" :
+                              "Controls: in-game mode selection and per-mode gameplay/menu bindings\n");
     for (const auto &location : locations) {
         const auto &spec = *location.spec;
         if (spec.kind == EWriteKind::CONTROL_BINDING) {
