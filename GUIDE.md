@@ -60,6 +60,10 @@ Run only the command matching the installed game version. Each output folder con
 
 **Important:** this validates the source executable patch and its IPS, not the complete Old 3DS installation. The NuMC3DS package targets the separate title ID `000400000F4D434F`; use the dedicated package builder to combine the USA compatibility IPS with the community build. Do not copy the raw USA IPS directly into that separate-title folder. The merged package and bootstrap/install path still require their own validation, including physical Old 3DS testing. See [USA compatibility](USA_COMPATIBILITY.md) and the separate packager documentation.
 
+## Scope of the remaining guide
+
+The sections below (GUI setup, seed handling, bootstrap CIA creation and installation, release IPS downloads, and SD-card installation examples) describe the European v0.1.0 / v9.11.0 workflow. They are not validated instructions for the USA BD3E title. For USA, the section above documents source-profile checks and IPS generation only; the separate-title NuMC3DS package and bootstrap/install path still require independent validation. Do not use the European title ID, seed URL, or release IPS for a USA installation.
+
 ## Before you start
 
 You need a console with CFW and your own original Minecraft base CIA. If you want the update, you need its original CIA too. Back up your saves before installing or changing titles. The bootstrap CIAs use the same title IDs as the game and require CFW with signature patches.
