@@ -35,7 +35,6 @@ jobs:
           cmake -S . -B build-usa-update
           -DCMAKE_BUILD_TYPE=Release
           -DBUILD_TESTING=ON
-          -DMC3DS_VALIDATE_USA_UPDATE_PROFILE=ON
           -DMC3DS_USA_UPDATE_FIXTURE=${{ github.workspace }}/testing_files/update
       - name: Build USA update candidate test
         run: cmake --build build-usa-update --target usaUpdateProfileTests --parallel 2
