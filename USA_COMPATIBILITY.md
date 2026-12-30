@@ -51,3 +51,12 @@ The USA extended headers were also inspected. Both have the expected 0x100000 te
 Matching all anchors and guards does not, by itself, prove the complete patcher can safely patch these inputs. The patch engine has additional requirements: normalized ExHeader profile hash, segment layout consistency, zero-filled text padding and sufficient payload room, BSS/chunk-table relationships, branch continuation targets, pickup-loop relationships, and all cross-reference invariants. Those checks still need to be run against both USA files through the actual patch engine before the USA region gate is removed.
 
 **Current runtime status remains unchanged:** USA patch generation is still deliberately disabled until the complete engine checks and automated output/IPS round-trip tests pass for both base and update. Do not remove the region guard based only on this signature audit, and do not install an experimental CIA.
+
+
+## Which update should be used?
+
+For the North American BD3E release, the correct source pair is the original USA base CIA and its matching official USA update CIA. The supplied USA update has title ID `0004000E001B8700`, product code `KTR-U-BD3E`, and CIA version `9408`. Do not replace it with the European update: the European profile targets a different executable revision and title family.
+
+Using the correct USA update does **not** make the existing European patch profile compatible. The current update patcher explicitly requires the European v9.11.0 executable SHA-256 and European normalized ExHeader profile. USA support requires a separately validated USA update profile, including all 13 named update anchors, the 57 patch signatures and byte guards, performance/worker/overlay ABI guards, BSS/chunk-table references, fixed-offset instruction checks, branch relationships, and injected-payload space checks. The masked signature audit above is only the first stage; it does not pass those complete checks.
+
+The USA update profile has not been enabled. Keep the region gate in place until those checks and automated patch/IPS round-trip tests pass.
