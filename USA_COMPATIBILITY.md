@@ -43,10 +43,10 @@ The USA extended headers were also inspected. Both have the expected 0x100000 te
 
 | Field | USA base | USA update |
 | --- | ---: | ---: |
-| Text size | `0x57F2B4` | `0x818164` |
-| RO size | `0xEC054` | `0x10F404` |
-| Data size | `0x83E4` | `0x10BD0` |
-| BSS size | `0x155D2C` | `0x105F40` |
+| Text size | `0x580214` | `0x818824` |
+| RO size | `0xEBF34` | `0x10F464` |
+| Data size | `0x83E4` | `0x10B70` |
+| BSS size | `0x155EAC` | `0x1060C0` |
 
 Matching all anchors and guards does not, by itself, prove the complete patcher can safely patch these inputs. The patch engine has additional requirements: normalized ExHeader profile hash, segment layout consistency, zero-filled text padding and sufficient payload room, BSS/chunk-table relationships, branch continuation targets, pickup-loop relationships, and all cross-reference invariants. Those checks still need to be run against both USA files through the actual patch engine before the USA region gate is removed.
 
@@ -87,3 +87,24 @@ The USA update executable SHA-256 is `7e58f876a531428b484a4a71bdca364413ce86c6bb
 5. The separate-title bootstrap CIA identity and installation path remain independent work; passing executable checks alone does not make a console-installable USA CIA.
 
 This audit indicates that the USA update passes the executable-level structural, signature, ABI, branch, BSS, and payload-space checks inspected so far. It still does not enable USA patching: the icon check, complete patch-function execution, IPS round-trip tests, and separate-title bootstrap/install validation remain outstanding.
+
+
+## USA base second-stage audit (2026-12-30)
+
+The checked-in USA base executable was checked against the structural invariants in `PatchGame`.
+
+**Checks that passed:**
+
+- All 58 base patch signatures resolve uniquely and all 58 expected-byte guards pass.
+- The USA base `code.bin` SHA-256 matches the recorded USA base executable fingerprint.
+- The normalized ExHeader system profile matches the accepted profile hash.
+- Segment layout and executable size are consistent: text address `0x100000`, text size `0x580214`, aligned text extent `0x581000`, RO address `0x681000`, RO size `0xEBF34`, data address `0x76D000`, and data size `0x83E4`.
+- The 3,564 bytes of text padding are zero-filled. The startup BSS boundary instructions match the USA ExHeader, with BSS spanning `0x7753E4–0x8CB290`.
+- All six chunk-table consumers resolve to the same BSS pointer `0x8911C8`; all six aligned references to that pointer are accounted for by the profile.
+- The pickup hook's continuation branch resolves to its expected next instruction. The particle tick branch targets the routine associated with the unique pickup loop, and its stack-frame guard is consistent.
+- All six container-cancel routine hash guards pass: action handler, callback, dispatch, and all three derived callbacks.
+- The base hook layout leaves `0xC50` bytes of aligned text padding after its hooks, exceeding the `0x114`-byte Luma LayeredFS reservation.
+
+**Remaining blockers:** the base icon file was not included in the checked-in fixture, so the SMDH format and platform-flags check is unverified. The complete C++ patch function has not yet been executed against the USA fixture, and its output/IPS round trip has not been tested. The pipeline's BD3E region gate is still active.
+
+The base executable is therefore a strong profile candidate, but this audit does not yet authorize generating or installing a USA CIA.
