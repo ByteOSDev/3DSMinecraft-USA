@@ -12,6 +12,7 @@ namespace Mc3ds {
         std::filesystem::path seedFile;
         EControlMode controlMode = EControlMode::L_CIRCLE_PAD;
         bool bootstrapCia = false;
+        bool exportComponents = false;
         bool enableOverlay = false;
         bool allowSimilar = false;
         bool dryRun = false;
