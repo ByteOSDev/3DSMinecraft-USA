@@ -1,84 +1,101 @@
-# Experimental USA base hardware test
+# USA Old 3DS hardware test path
 
-This is the current route for preparing a **base-only** Original 3DS test CIA. USA update support is not ready. The USA base profile has fixture-level patch and IPS round-trip coverage, but it has not yet been validated on hardware.
+## Current validation
+
+- USA base profile: fixture structural checks and IPS round-trip pass.
+- USA 1.9.19 update profile: exact executable fingerprint, structural guards, and IPS round-trip pass.
+- NuMC3DS 1.10 source: pinned to upstream build b2333 as a Git submodule.
+- Separate-title CIA packaging: implemented in the companion desktop repository, but not yet verified against complete real USA CIA components.
+- No CIA from this project has been installed or tested on an Original 3DS.
 
 ## 1. Build the USA patcher on macOS
 
-Install the build dependencies:
+Install build dependencies:
 
 ```bash
 brew install cmake openssl@3
 ```
 
-Clone and build:
+Clone/update and build:
 
 ```bash
 git clone https://github.com/ByteOSDev/3DSMinecraft-USA.git
 cd 3DSMinecraft-USA
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
+git submodule update --init --recursive
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)" -DMC3DS_FETCH_TOOLS=ON
 cmake --build build --target mc3ds-patcher --parallel 2
 ```
 
-Make sure a local `ctrtool` executable is in a tools folder. The folder passed to `--tools-dir` must contain a file named `ctrtool`.
+## 2. Export patched USA base and update components
 
-## 2. Export the patched USA base components
+Use your own dumped USA base and USA 1.9.19 update CIAs. These commands do not modify the source CIAs.
 
-Use your own dumped USA base CIA. This command does not modify the source CIA:
+Base:
 
 ```bash
-./build/mc3ds-patcher "/path/to/your/USA-base.cia" \
+./build/mc3ds-patcher "/path/to/USA-base.cia" \
   --allow-similar --export-components \
-  --tools-dir "$HOME/bin" \
-  --output "$HOME/Desktop/MC3DS-USA-export"
+  --tools-dir ./build/tools \
+  --output "$HOME/Desktop/MC3DS-USA-base-export"
 ```
 
-The output folder should contain:
-
-- `code.bin` — patched executable
-- `exheader.bin` — patched extended header
-- `icon.bin` — patched SMDH
-- `romfs.bin` — original RomFS, unchanged
-- `code.ips` and `report.txt` — patch and audit report
-
-`--allow-similar` is required because this is an experimental USA profile. It does not bypass the guarded signature and ExHeader checks. The CLI only permits this experimental route for the USA base title, not the USA update.
-
-## 3. Build the separate Old 3DS title CIA
-
-Clone the desktop builder if you have not already:
+USA 1.9.19 update:
 
 ```bash
-git clone https://github.com/ByteOSDev/Minecraft3DS-O3DS-Patcher.git
-cd Minecraft3DS-O3DS-Patcher
+./build/mc3ds-patcher "/path/to/USA-update-1.9.19.cia" \
+  --export-components \
+  --tools-dir ./build/tools \
+  --output "$HOME/Desktop/MC3DS-USA-update-export"
 ```
 
-Run the packaging tool, adjusting the source CIA and tools paths:
+The update is accepted only when its executable SHA-256 matches the pinned USA 1.9.19 profile and its structural guards pass. Other update revisions are rejected. The USA update profile omits the European-only configurable-controls payload.
+
+Each export should contain `code.bin`, `exheader.bin`, `icon.bin`, `romfs.bin`, `code.ips`, and `report.txt`.
+
+## 3. Build the separate-title CIAs
+
+In the companion [Minecraft3DS-O3DS-Patcher](https://github.com/ByteOSDev/Minecraft3DS-O3DS-Patcher) checkout, use `tools/build_cia.py` with `--kind base` and `--kind update`. The exact commands and required local inputs are in its [CIA builder guide](https://github.com/ByteOSDev/Minecraft3DS-O3DS-Patcher/blob/main/docs/CIA_BUILD.md).
+
+The intended identities are:
+
+- Base: `000400000F4D434F`
+- Update: `0004000E0F4D434F`
+
+The builder performs metadata and extracted-content checks, but a successful build is not yet proof of installability. Do not treat a CIA as hardware-ready until its verification output has been reviewed.
+
+## 4. Build and stage the 1.10 community update
+
+The `community/numc3ds` submodule is pinned to NuMC3DS build b2333. It builds an Old-3DS Luma IPS and ROMFS for the USA 1.9.19 update.
 
 ```bash
-python3 tools/build_cia.py --kind base \
-  --source-cia "/path/to/your/USA-base.cia" \
-  --code "$HOME/Desktop/MC3DS-USA-export/code.bin" \
-  --exheader "$HOME/Desktop/MC3DS-USA-export/exheader.bin" \
-  --romfs "$HOME/Desktop/MC3DS-USA-export/romfs.bin" \
-  --icon "$HOME/Desktop/MC3DS-USA-export/icon.bin" \
-  --makerom "$HOME/bin/makerom" \
-  --ctrtool "$HOME/bin/ctrtool" \
-  --output "$HOME/Desktop/Minecraft-Old-3DS-Edition.cia"
+cd community/numc3ds
+python3 -m venv .venv
+.venv/bin/python -m pip install pyelftools
+make PYTHON=.venv/bin/python BUILD_NUMBER=2333 BASE_CODE="/path/to/original-USA-update/code.bin"
 ```
 
-The builder refuses to overwrite an existing output and checks the rebuilt CIA's title IDs, ExHeader identity, and extracted code/icon/RomFS hashes. The intended base title ID is `000400000F4D434F`.
+Then, from the companion desktop patcher checkout:
 
-## 4. Before installing
+```bash
+python3 tools/package_numc3ds.py \
+  --base-code "/path/to/original-USA-update/code.bin" \
+  --compat-ips "/path/to/MC3DS-USA-update-export/code.ips" \
+  --community-build "/path/to/3DSMinecraft-USA/community/numc3ds/build/out/00040000001B8700" \
+  --output "build/numc3ds-1.10-old3ds"
+```
 
-- Confirm the output file was created and the builder printed `Verified separate-title CIA`.
-- Confirm the title ID is `000400000F4D434F`.
-- Check that this title ID is not already installed.
-- Keep the original retail CIA and existing save data untouched.
-- Do not install an update CIA yet; the USA update profile remains experimental and has not passed its complete test.
+The packager requires the exact USA 1.9.19 executable and merges the compatibility and NuMC3DS IPS patches only when their writes do not conflict. It stages the community ROMFS under `luma/titles/000400000F4D434F/`, the separate Old 3DS application title ID. If the merge reports a conflict, stop; do not concatenate the IPS files or guess which patch should win.
 
-## 5. Hardware test
+## 5. Hardware test order
 
-Install the base CIA using your usual homebrew title manager. Test first launch, title-screen entry, a new world, ordinary gameplay, returning to the HOME Menu, and relaunching. If the system reports a crash, save the Luma crash dump and note the exact on-screen error. A successful CIA extraction/metadata check is not proof of hardware compatibility.
+After the separate-title CIA output has passed all local verification:
 
-## Status
+1. Back up existing saves and keep the retail title untouched.
+2. Test the separate base CIA alone first.
+3. Test the matching separate USA 1.9.19 update CIA.
+4. Test NuMC3DS 1.10 last, using a separate test world.
+5. Test HOME-menu suspend/resume only after normal gameplay works.
 
-This is an experimental base-only test path, not a stable release. The USA update and the in-game configurable-controls payload are not included in this hardware test. Do not distribute the resulting CIA or extracted game content.
+Keep 1.10 test worlds separate from 1.9 worlds; newer world data may not load correctly in the older version. If the console reports a crash, save the Luma crash dump and note the exact on-screen error.
+
+Do not distribute CIAs, decrypted game executables, or copyrighted game assets.
