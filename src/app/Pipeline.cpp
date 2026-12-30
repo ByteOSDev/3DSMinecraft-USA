@@ -392,14 +392,15 @@ void Mc3ds::RunPatcher(const TOptions &options) {
 
     const auto productCode = productMatch[1].str();
     const auto experimentalUsaBase = productCode == "KTR-P-BD3E" && !update && options.allowSimilar;
-    if (productCode.back() == 'E' && !experimentalUsaBase) {
+    const auto usaUpdatePackage = productCode == "KTR-U-BD3E" && update;
+    if (productCode.back() == 'E' && !experimentalUsaBase && !usaUpdatePackage) {
         throw std::runtime_error(
-            "USA update or unapproved USA package detected. Only the fixture-validated USA base profile "
-            "can be tried experimentally with --allow-similar; USA update support is not ready.");
+            "Unsupported USA package. The validated USA base requires --allow-similar; the USA 1.9.19 update "
+            "is accepted only when its exact executable fingerprint and structural profile match.");
     }
-    if (productCode.back() != 'P' && !experimentalUsaBase) {
+    if (productCode.back() != 'P' && !experimentalUsaBase && !usaUpdatePackage) {
         throw std::runtime_error("Unverified Minecraft region/revision: " + productCode +
-            ". Only the documented European BD3P profiles and experimental USA base are supported.");
+            ". Only documented European BD3P profiles, the guarded USA base, and the exact USA 1.9.19 update are supported.");
     }
     const auto exheader = ReadFile(work / "exheader.bin");
     if (Read64(exheader, 0x200) != applicationTitleId || Read64(exheader, 0x1c8) != metadata.titleId ||
